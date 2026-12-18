@@ -123,7 +123,7 @@
     display: none;
   }
   .safe-pb {
-    padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
   .safe-pt {
     padding-top: max(env(safe-area-inset-top), 0.5rem);
@@ -133,6 +133,19 @@
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
+  }
+}
+
+/*
+ * On short phone browser viewports, compact only the decorative card fan. Inputs, copy, and
+ * touch targets retain their normal sizes. The inner wrapper avoids fighting Framer Motion's
+ * transform on its parent.
+ */
+@media (max-width: 63.99rem) and (max-height: 43.75rem) {
+  .home-card-fan {
+    margin-block: -1rem;
+    transform: scale(0.88);
+    transform-origin: center;
   }
 }
 
