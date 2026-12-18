@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createRoom, expectHand, joinByLink, newDevice, setupPosition, sql, watch } from "./helpers";
+import { createRoom, expectHand, joinByLink, newDevice, settledBox, setupPosition, sql, watch } from "./helpers";
 
 /** The feel layer: gestures, first-time tips and comfort settings — against the real UI and engine. */
 test.describe("Leery game feel (real UI ↔ real engine)", () => {
@@ -18,7 +18,7 @@ test.describe("Leery game feel (real UI ↔ real engine)", () => {
     await expectHand(page, ["AH", "5C", "9D"]);
     await expect(page.getByTestId("play-button")).toBeVisible({ timeout: 15_000 });
     const card = page.getByTestId("hand").locator('[data-testid="card-AH"]');
-    const box = await card.boundingBox();
+    const box = await settledBox(card);
     if (!box) throw new Error("no card box");
     const x = box.x + 8;
     const y = box.y + 30;
@@ -35,7 +35,7 @@ test.describe("Leery game feel (real UI ↔ real engine)", () => {
     await expect(card).toBeVisible();
 
     // Drag past the line: the hint says "release", letting go plays the card.
-    const box2 = await card.boundingBox();
+    const box2 = await settledBox(card);
     if (!box2) throw new Error("no card box");
     await page.mouse.move(box2.x + 8, box2.y + 30);
     await page.mouse.down();

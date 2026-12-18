@@ -1,4 +1,4 @@
-import { expect, type Browser, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { Client } from "pg";
 
 const ADMIN = process.env.E2E_DATABASE_URL ?? "postgres://postgres:postgres@127.0.0.1:54399/postgres";
@@ -155,4 +155,38 @@ export async function expectHand(page: Page, codes: string[]) {
   const hand = page.getByTestId("hand");
   await expect(hand.locator('[data-testid^="card-"]')).toHaveCount(codes.length, { timeout: 15_000 });
   for (const c of codes) await expect(hand.locator(`[data-testid="card-${c}"]`)).toBeVisible();
+}
+
+/**
+ * A locator's bounding box once it has stopped moving. The hand animates: cards arrive with a delayed entrance, and
+ * the fan re-spaces with a 300 ms transition, so a box measured the moment a card is visible can be mid-flight —
+ * a gesture aimed at it then lands on the empty hand. Waits until neither the element nor any ancestor has a
+ * running (or still-delayed) finite animation or transition, and the box is the same on consecutive samples.
+ */
+export async function settledBox(loc: Locator) {
+  let last = "";
+  let steady = 0;
+  const seen: { box: Awaited<ReturnType<Locator["boundingBox"]>> } = { box: null };
+  await expect
+    .poll(
+      async () => {
+        const idle = await loc.evaluate((el) => {
+          for (let n: Element | null = el; n; n = n.parentElement) {
+            const running = n
+              .getAnimations()
+              .some((a) => a.playState !== "finished" && a.effect?.getComputedTiming().iterations !== Infinity);
+            if (running) return false;
+          }
+          return true;
+        });
+        const box = (seen.box = await loc.boundingBox());
+        const key = box ? [box.x, box.y, box.width, box.height].map((v) => v.toFixed(1)).join(",") : "none";
+        steady = idle && box && key === last ? steady + 1 : 0;
+        last = key;
+        return steady >= 2;
+      },
+      { intervals: [50], timeout: 5_000, message: "the card never stopped moving" },
+    )
+    .toBe(true);
+  return seen.box;
 }
