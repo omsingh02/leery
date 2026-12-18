@@ -89,7 +89,9 @@ export function Home() {
           className="flex w-full max-w-xl flex-col items-center text-center lg:items-start lg:text-left"
         >
           <motion.div variants={rise} custom={0} className="mb-3 sm:mb-6 lg:mb-10">
-            <CardFan />
+            <div className="home-card-fan">
+              <CardFan />
+            </div>
           </motion.div>
 
           <motion.h1
@@ -112,15 +114,15 @@ export function Home() {
             aria-label="Highlights"
             className="mt-4 flex flex-wrap justify-center gap-1.5 text-[11px] font-medium text-muted sm:gap-2 sm:text-xs lg:justify-start"
           >
-            <li className="glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">
+            <li className="glass inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">
               <Users className="h-3 w-3 text-primary sm:h-3.5 sm:w-3.5" aria-hidden />
               2–{MAX_PLAYERS} players
             </li>
-            <li className="glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">
+            <li className="glass inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">
               <Bot className="h-3 w-3 text-accent sm:h-3.5 sm:w-3.5" aria-hidden />
               Bots welcome
             </li>
-            <li className="glass inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">
+            <li className="glass inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5">
               <Zap className="h-3 w-3 text-gold sm:h-3.5 sm:w-3.5" aria-hidden />
               No sign-up
             </li>
@@ -149,32 +151,37 @@ export function Home() {
             {lastRoom && (
               <div
                 data-testid="rejoin-card"
-                className="mb-5 flex items-center gap-3 rounded-2xl border border-gold/30 bg-gold/[0.08] py-2.5 pl-3.5 pr-2"
+                className="mb-5 rounded-2xl border border-gold/30 bg-gold/[0.08] p-3"
               >
-                <RotateCcw className="h-4 w-4 shrink-0 text-gold" aria-hidden />
-                <div className="min-w-0 flex-1 leading-tight">
-                  <p className="text-xs text-muted">Pick up where you left off</p>
-                  <p className="font-display text-base font-bold tracking-[0.25em] text-gold">{lastRoom.code}</p>
+                <div className="flex min-w-0 items-center gap-2">
+                  <RotateCcw className="h-4 w-4 shrink-0 text-gold" aria-hidden />
+                  <p className="min-w-0 flex-1 text-xs leading-snug text-muted">Pick up where you left off</p>
+                  <button
+                    type="button"
+                    aria-label="Dismiss saved room"
+                    onClick={() => {
+                      clearLastRoom();
+                      setLastRoomState(null);
+                    }}
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition-[color,background-color,transform] hover:bg-white/10 hover:text-foreground active:scale-95"
+                  >
+                    <X className="h-4 w-4" aria-hidden />
+                  </button>
                 </div>
-                <Button
-                  size="sm"
-                  variant="gold"
-                  data-testid="rejoin-room"
-                  onClick={() => navigate(`/r/${lastRoom.code}`)}
-                >
-                  Rejoin
-                </Button>
-                <button
-                  type="button"
-                  aria-label="Dismiss rejoin"
-                  onClick={() => {
-                    clearLastRoom();
-                    setLastRoomState(null);
-                  }}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-white/10 hover:text-foreground"
-                >
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
+                <div className="mt-1.5 flex min-w-0 items-center justify-between gap-3 pl-6">
+                  <p className="min-w-0 truncate font-display text-base font-bold tracking-[0.25em] text-gold">
+                    {lastRoom.code}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="gold"
+                    className="shrink-0"
+                    data-testid="rejoin-room"
+                    onClick={() => navigate(`/r/${lastRoom.code}`)}
+                  >
+                    Rejoin
+                  </Button>
+                </div>
               </div>
             )}
 
@@ -235,7 +242,7 @@ export function Home() {
                 onClick={() => void start("solo")}
                 data-testid="solo-start"
               >
-                <Bot className="h-5 w-5" aria-hidden />
+                <Bot className="h-5 w-5 shrink-0" aria-hidden />
                 Play vs bots
               </Button>
               <div role="group" aria-label="Number of bots" className="glass flex h-12 shrink-0 items-center rounded-full px-1">
